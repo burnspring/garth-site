@@ -1,10 +1,10 @@
-Garth in two minutes — transcript
+Garth, a short tour — transcript
 
 This is Garth. Here is a short tour.
 
-Garth is where a team works with a coding agent, in the browser. Every project is a git repository, shared with the people who work on it.
+Garth is a coding environment, like Claude Code or Codex, that runs in your browser. The agent works with the models your administrator has approved for you.
 
-A project shows what is on main, and what the agent reads: the project's instructions, its memory and its skills, all kept in the repository.
+Use it to build software, make presentations or process data: anything a coding agent can do. Each project is a git repository, with the instructions, memory and skills every teammate's agent follows.
 
 Start a session, and the agent gets its own sandbox, from a warm pool, on its own branch. It is ready in seconds.
 
@@ -12,7 +12,7 @@ Ask for a change in plain words. The agent reads the code, edits files and runs 
 
 When it is done, the changes are listed beside the chat, and the diff is one click away.
 
-Commit and push from the panel, then merge into main, and the work is there for the whole team.
+Commit and push from the panel, then merge, and the work is there for the whole team.
 
 Then ask the agent to deploy it to Toft. Garth signs each request to Toft as you, so no Toft key ever enters the sandbox.
 

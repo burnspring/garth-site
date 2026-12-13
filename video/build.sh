@@ -23,6 +23,7 @@ mkdir -p audio out
 say() {
   local t="${1//&/&amp;}"; t="${t//</&lt;}"; t="${t//>/&gt;}"
   t="${t//Kubernetes/<phoneme alphabet=\"ipa\" ph=\"ˌkuːbərˈnɛtiːz\">Kubernetes</phoneme>}"
+  t="${t//Claude/<phoneme alphabet=\"ipa\" ph=\"klɔːd\">Claude</phoneme>}"   # never "cloud"
   printf '<speak>%s</speak>' "$t"
 }
 

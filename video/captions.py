@@ -59,5 +59,5 @@ with open("out/garth-tour.vtt", "w") as f:
     for n, (a, b, p) in enumerate(cues, 1):
         f.write(f"{n}\n{stamp(a)} --> {stamp(b)}\n{p}\n\n")
 with open("out/garth-tour-transcript.txt", "w") as f:
-    f.write("Garth in two minutes — transcript\n\n" + "\n\n".join(transcript) + "\n")
+    f.write("Garth, a short tour — transcript\n\n" + "\n\n".join(transcript) + "\n")
 print(f"wrote {len(cues)} cues and the transcript")
