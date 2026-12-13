@@ -16,12 +16,11 @@ cd "$(dirname "$0")"
 VOICE="${VOICE:-Ruth}"
 mkdir -p audio out
 
-# say turns a narration line into SSML, with words the voice gets wrong
-# spoken through an alias (<sub> works on generative voices; <phoneme> only
-# partly). The captions keep the line as written.
+# say turns a narration line into SSML. The generative voice says
+# "Kubernetes" right on its own; the old alias for it came out as "Coup
+# Bernetti's". Check a new take with check-voice.sh before publishing.
 say() {
   local t="${1//&/&amp;}"; t="${t//</&lt;}"; t="${t//>/&gt;}"
-  t="${t//Kubernetes/<sub alias=\"koo-ber-net-eez\">Kubernetes</sub>}"
   printf '<speak>%s</speak>' "$t"
 }
 
@@ -33,7 +32,10 @@ voice() {
     ssml="$(say "$text")"
     aws polly synthesize-speech --engine generative --voice-id "$VOICE" --output-format mp3 --sample-rate 24000 --text-type ssml --text "$ssml" "audio/$id.mp3" >/dev/null
     # PCM only to measure the line: 16 kHz, 16-bit mono = 32000 bytes a second.
-    aws polly synthesize-speech --engine generative --voice-id "$VOICE" --output-format pcm --sample-rate 16000 --text-type ssml --text "$ssml" "audio/$id.pcm" >/dev/null
+    # Decoded from the mp3, never synthesized again: the generative voice
+    # reads a line differently each time (up to 0.8 s apart), and the scene
+    # must be timed on the take that is heard.
+    ffmpeg -hide_banner -loglevel error -y -i "audio/$id.mp3" -ac 1 -ar 16000 -f s16le "audio/$id.pcm"
     printf '%s %ss\n' "$id" "$(python3 -c "import os;print(round(os.path.getsize('audio/$id.pcm')/32000,1))")"
   done < narration.tsv
 }

@@ -61,6 +61,14 @@ afc.append("".join(f"[a{j}]" for j in range(len(scenes)))
 aargs += ["-filter_complex", ";".join(afc), "-map", "[aout]", "out/narration.wav"]
 subprocess.run(aargs, check=True)
 
+# One gain for the whole narration, measured first, then a limiter for the
+# peaks. Not loudnorm's single pass: on narration with pauses it raises the
+# gain in every silence, and the first word after one comes out loud.
+meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", "out/narration.wav",
+                       "-af", "loudnorm=I=-16:TP=-1.5:print_format=json", "-f", "null", "-"],
+                      capture_output=True, text=True, check=True).stderr
+gain = -16 - float(json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])["input_i"])
+
 fc = [f"[0:v]fps={FPS},scale=1920:1080,format=yuva420p,trim=duration={total:.3f}[v0]"]
 for i, t in enumerate(cuts, start=1):
     fc.append(f"[{i}:v]scale=1920:1080,format=yuva420p,fade=t=out:st=0:d={FADE}:alpha=1,setpts=PTS+{t:.4f}/TB[f{i}]")
@@ -70,7 +78,7 @@ narration = 1 + len(cuts)
 args += ["-i", "out/narration.wav"]
 
 args += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{narration}:a",
-         "-af", "loudnorm=I=-16:TP=-1.5,aresample=48000",
+         "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=false,aresample=48000",
          "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-pix_fmt", "yuv420p", "-r", f"{FPS}",
          "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-t", f"{total:.3f}",
          "out/garth-tour.mp4"]
