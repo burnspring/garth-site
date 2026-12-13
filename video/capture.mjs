@@ -81,7 +81,7 @@ const scenes = [
   { id: "10", label: "Costs, as they happen", segs: [{ prep: () => go(G + "/admin/costs", 5000), act: async () => { await sleep(1000); await click("button", /^7 days$/); await sleep(1500); await scroll(1000, 4000); } }] },
   { id: "11", label: "Fenced by network policy", segs: [{ prep: () => go(G + "/admin/sandbox", 4500), act: async () => { await sleep(1200); await point("*", /^Can reach$/); await sleep(1500); await point("*", /^The control plane/); await sleep(1500); await point("*", /^\d+ listed destinations/); await sleep(1800); await point("*", /^Can.t reach$/); await sleep(1300); await point("*", /^Instance metadata/); await sleep(1300); await point("*", /^The Kubernetes API$/); await sleep(1200); await point("*", /^Other sandboxes$/); } }] },
   { id: "12", label: "Your identity provider", segs: [{ prep: () => go(G + "/admin/sign-in", 4500), act: async () => { await sleep(1200); await point("button", /^Approval$/); await sleep(1300); await point("button", /^Invite only$/); } }] },
-  { id: "13", segs: [{ prep: () => go("about:blank", 300), url: card("Garth is <em>free.</em>", "getgarth.com · Made and owned by Burnspring"), act: async () => {} }] },
+  { id: "13", segs: [{ prep: () => go("about:blank", 300), url: card("Garth is <em>free</em> and open source.", "getgarth.com · Made and owned by Burnspring"), act: async () => {} }] },
 ];
 
 fs.rmSync("web/frames", { recursive: true, force: true }); fs.mkdirSync("web/frames", { recursive: true });

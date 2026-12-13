@@ -10,4 +10,4 @@
 10	Every model call goes through Garth's gateway, so spending is counted as it happens, by person, project and model.
 11	Sandboxes are fenced by the cluster's network policy. They reach Garth, and through its proxy only the destinations you list. Never the cloud's metadata, your private network, the Kubernetes API or another sandbox.
 12	People sign in with your own identity provider, and you decide who can join.
-13	Garth is free. Find it at getgarth dot com. Garth is made and owned by Burnspring.
+13	Garth is free and open source. Find it at getgarth dot com. Garth is made and owned by Burnspring.

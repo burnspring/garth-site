@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
-import { DOCS, SANDBOX_MAILTO, TOFT } from "../links";
+import { DOCS, SANDBOX_MAILTO, SOURCE, TOFT } from "../links";
 
 const video = (f: string) => fs.existsSync(path.join(process.cwd(), "public", "video", f));
 const tour = {
@@ -115,6 +115,10 @@ const admin = [
     body: "Every call is metered. See spend by project, person or model over the period you pick, set budgets per person, and export the days as CSV.",
   },
   {
+    label: "Org policy",
+    body: "Instructions, skills and commands every session follows, kept in one project. Only its owner merges a change to them, after reading it.",
+  },
+  {
     label: "Sign-in",
     body: "Single sign-on with your identity provider, and a local administrator password for the first sign-in and for the day single sign-on is broken.",
   },
@@ -139,20 +143,20 @@ const runs = [
   },
   {
     label: "The agent",
-    body: "Each sandbox runs Pi, at a pinned version, driven by Garth.",
+    body: "Each sandbox runs Pi, the open source minimal coding agent, at a pinned version, driven by Garth.",
   },
 ];
 
 const title = "Garth — a coding agent for your team, self-hosted";
 const description =
-  "Your team works with a coding agent in the browser. Projects are git repositories, and each session runs in its own sandbox on its own branch. Self-hosted, and free.";
+  "Your team works with a coding agent in the browser. Projects are git repositories, and each session runs in its own sandbox on its own branch. Self-hosted, free and open source.";
 ---
 
 <Site title={title} description={description}>
   <section class="container hero">
     <div class="hero-grid rise">
       <div>
-        <p class="eyebrow">Self-hosted coding agent for teams <span class="free">Free</span></p>
+        <p class="eyebrow">Self-hosted coding agent for teams <span class="free">Free and open source</span></p>
         <h1>
           Your team and a coding agent, in the browser.
           {" "}<span class="quiet">Each session in a sandbox of its own.</span>
@@ -161,7 +165,7 @@ const description =
       <div class="hero-side">
         <p class="lede">
           Projects are git repositories. Every session gets its own branch, and the work lands by merging. Garth runs
-          on your own cluster with your own models, and it is free.
+          on your own cluster with your own models, and it is free and open source under the Apache 2.0 license.
         </p>
         <div class="actions">
           <a class="button primary lg" href={SANDBOX_MAILTO}>
@@ -409,7 +413,7 @@ const description =
       <div class="band-head">
         <p class="num">07</p>
         <h2>Get started</h2>
-        <p>Garth is free. Try it in a sandbox we set up for you, then run it on your own cluster.</p>
+        <p>Garth is free and open source. Try it in a sandbox we set up for you, then run it on your own cluster.</p>
       </div>
       <div class="band-body">
         <ul class="rows">
@@ -431,6 +435,15 @@ const description =
                 for every release.
               </p>
               <p><a class="link" href={DOCS}>Read the docs <Icon name="arrow-right" /></a></p>
+            </div>
+          </li>
+          <li class="label-row">
+            <span class="row-label">The source</span>
+            <div class="stack-what">
+              <p class="muted small">
+                Apache 2.0, on GitHub. Read what will run on your cluster, build it yourself, or change it.
+              </p>
+              <p><a class="link" href={SOURCE}>See the source <Icon name="arrow-right" /></a></p>
             </div>
           </li>
           <li class="label-row">

@@ -1,11 +1,11 @@
 ---
-/** Pricing: Garth is free, and the page says only that. */
+/** Pricing: Garth is free and open source, and the page says only that. */
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
-import { DOCS, SANDBOX_MAILTO } from "../links";
+import { DOCS, SANDBOX_MAILTO, SOURCE } from "../links";
 
 const title = "Pricing — Garth";
-const description = "Garth is free.";
+const description = "Garth is free and open source.";
 ---
 
 <Site title={title} description={description}>
@@ -13,12 +13,13 @@ const description = "Garth is free.";
     <div class="hero-grid rise">
       <div>
         <p class="eyebrow">Pricing</p>
-        <h1>Garth is free.</h1>
+        <h1>Garth is free and open source.</h1>
       </div>
       <div class="hero-side">
         <p class="lede">
           Run it on your own cluster and use every feature. There are no tiers and nothing to pay us. The cluster and
-          the models are yours, and so are their bills.
+          the models are yours, and so are their bills. The source is on <a class="inline" href={SOURCE}>GitHub</a>, under
+          the Apache 2.0 license.
         </p>
       </div>
     </div>

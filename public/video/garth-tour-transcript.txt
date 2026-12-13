@@ -24,4 +24,4 @@ Sandboxes are fenced by the cluster's network policy. They reach Garth, and thro
 
 People sign in with your own identity provider, and you decide who can join.
 
-Garth is free. Find it at getgarth.com. Garth is made and owned by Burnspring.
+Garth is free and open source. Find it at getgarth.com. Garth is made and owned by Burnspring.

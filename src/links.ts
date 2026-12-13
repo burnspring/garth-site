@@ -9,3 +9,5 @@ export const SANDBOX_MAILTO = `mailto:${CONTACT}?subject=${encodeURIComponent("A
 export const DOCS = "https://burnspring.github.io/garth-docs/";
 // Garth's companion: what a session builds is deployed there.
 export const TOFT = "https://gettoft.com";
+// The source, public under Apache 2.0 since 2026-12-13.
+export const SOURCE = "https://github.com/burnspring/garth";
