@@ -15,6 +15,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 os.chdir(here)
 manifest = json.load(open("web/manifest.json"))
 lines = dict(l.rstrip("\n").split("\t", 1) for l in open("narration.tsv") if "\t" in l)
+# What the narration spells out for the voice, and how a caption shows it.
+SHOWN = {"get garth dot com": "https://getgarth.com", "getgarth dot com": "https://getgarth.com"}
 
 def dur(i):  # 16 kHz mono 16-bit, as capture.mjs reads it
     return os.path.getsize(f"audio/{i}.pcm") / 32000
@@ -42,7 +44,10 @@ for scene in manifest["scenes"]:
     i = scene["id"]
     if i not in lines:
         continue
-    text = lines[i].replace("getgarth dot com", "getgarth.com")
+    # Said for the voice, shown as written.
+    text = lines[i]
+    for said, shown in SHOWN.items():
+        text = text.replace(said, shown)
     transcript.append(text)
     start, length = scene["start"] + scene["lead"], dur(i)
     parts = chunks(text)
