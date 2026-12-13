@@ -15,13 +15,29 @@ const APPROVE_FILE = process.env.APPROVE_FILE ?? "out/approve-toft.txt";
 const CARD = "http://localhost:8765/card.html";
 const dur = (id) => fs.statSync(`audio/${id}.pcm`).size / 32000;
 const LEAD = 0.5, TAIL = 0.8;
-const only = process.argv[2]; // capture one scene for a look
+// One scene for a look, or several (08,09). With SPLICE=1 they are filmed
+// again into the take on disk, each at its old start and length, so the
+// narration and the other scenes stay as they are.
+const only = process.argv[2] ? process.argv[2].split(",") : null;
+const SPLICE = process.env.SPLICE === "1";
+// Where a splice starts (the session page, say), and an address to keep off
+// screen (whoever approved the Toft sign-in): it reads "you" instead.
+const START_URL = process.env.START_URL;
+const SCRUB = process.env.SCRUB_EMAIL;
 if (!PROJECT) { console.error("set GARTH_PROJECT to the demo project's id"); process.exit(2); }
 
 const c = await connect();
 await c.send("Page.enable");
 await c.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1.5, mobile: false });
 const go = async (u, w = 4000) => { await c.send("Page.navigate", { url: u }); await sleep(w); };
+// Every page the take loads drops " as <address>" and says "you" for the address.
+const scrubJS = (e) => `(() => {
+  const e = ${JSON.stringify(e)};
+  const fix = (n) => { if (n.nodeType === 3) { if (n.data.includes(e)) n.data = n.data.split(" as " + e).join("").split(e).join("you"); } else if (n.childNodes) n.childNodes.forEach(fix); };
+  new MutationObserver((ms) => ms.forEach((m) => { m.addedNodes.forEach(fix); if (m.type === "characterData") fix(m.target); })).observe(document, { subtree: true, childList: true, characterData: true });
+  document.addEventListener("DOMContentLoaded", () => fix(document.body));
+})()`;
+if (SCRUB) await c.send("Page.addScriptToEvaluateOnNewDocument", { source: scrubJS(SCRUB) });
 await go(G + "/login", 2500);
 // The demo install runs development sign-in on loopback, so any demo person signs in by name.
 console.log("sign-in", await c.evalJS(`fetch('/api/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:${JSON.stringify(WHO)}})}).then(r=>r.status)`));
@@ -79,15 +95,24 @@ const openTab = (name) => c.evalJS(`[...document.querySelectorAll('[role=tab]')]
 const toftSignIn = async () => {
   await openTab("Toft"); await sleep(1500);
   if (await text(/^Ready to deploy$/)) return;
-  await c.evalJS(`[...document.querySelectorAll("button")].find(b => /^Sign in to /.test(b.textContent.trim()))?.click()`);
-  let ask = null;
-  for (let i = 0; i < 60 && !ask; i++) {
+  // A code lives a few minutes: when one expires unapproved, ask for another.
+  const ask = async () => {
+    await c.evalJS(`[...document.querySelectorAll("button")].find(b => /^Sign in (to|again)/.test(b.textContent.trim()))?.click()`);
+    for (let i = 0; i < 60; i++) {
+      await sleep(1000);
+      const code = await c.evalJS(`[...document.querySelectorAll("body *")].map(e => e.children.length === 0 ? e.textContent.trim() : "").find(t => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(t)) ?? null`);
+      if (code) {
+        const msg = `Approve the session's Toft sign-in: ${TOFT_URL}/cli?code=${code} (code ${code})`;
+        console.log(msg); fs.writeFileSync(APPROVE_FILE, msg + "\n");
+        return;
+      }
+    }
+  };
+  await ask();
+  for (let i = 0; i < 1800 && !(await text(/^Ready to deploy$/)); i++) {
     await sleep(1000);
-    ask = await c.evalJS(`(() => { const a = [...document.querySelectorAll("a")].find(a => /^Open /.test(a.textContent.trim()) && a.href.startsWith(${JSON.stringify(TOFT_URL)})); const code = [...document.querySelectorAll("body *")].map(e => e.children.length === 0 ? e.textContent.trim() : "").find(t => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(t)); return a || code ? JSON.stringify({ link: a?.href, code }) : null; })()`);
+    if (await text(/expired before it was approved/)) await ask();
   }
-  const msg = `Approve the session's Toft sign-in: ${ask ? JSON.parse(ask).link ?? "" : ""} (code ${ask ? JSON.parse(ask).code ?? "?" : "?"})`;
-  console.log(msg); fs.writeFileSync(APPROVE_FILE, msg + "\n");
-  for (let i = 0; i < 1800 && !(await text(/^Ready to deploy$/)); i++) await sleep(1000);
   fs.rmSync(APPROVE_FILE, { force: true });
   console.log("signed in to Toft");
 };
@@ -117,8 +142,8 @@ const scenes = [
   { id: "07", label: "Merge for the team", extra: 0.8, segs: [{ prep: async () => { await c.evalJS(`[...document.querySelectorAll("[role=dialog] button")].find(b => /^Close$/.test(b.textContent.trim()))?.click()`); await sleep(800); }, act: async () => { await sleep(500); await type('input[aria-label="Commit message"]', "Add GET /orders with sample orders", 35); await sleep(300); await click("button", /^Commit and push$/); await sleep(3000); await click("button", /^Merge into main/); } }] },
   { id: "08", label: "Deploy to Toft, as you", segs: [{ prep: async () => { await sleep(1500); await c.evalJS(`[...document.querySelectorAll("[role=dialog] button")].find(b => /^(Close|Cancel)$/.test(b.textContent.trim()))?.click()`); await toftSignIn(); }, act: async () => { await sleep(600); await point("h3", /^Deploy to Toft as you$/); await sleep(1300); await point("span", /^Ready to deploy$/); await sleep(1200); await type('textarea[aria-label="Message the agent"]', DEPLOY, 22); await sleep(300); await click('button[aria-label="Send"]'); } }] },
   { id: "09", label: "Live on Toft", segs: [
-    { frac: 0.45, prep: untilDeployed, act: async () => { await sleep(700); await point("span", /^Deployed$/); await sleep(1400); await point("a", /orders-service/); } },
-    { prep: async () => { if (appURL) await go(appURL, 3500); }, act: async () => { await sleep(1800); if (appURL) await go(appURL.replace(/\/?$/, "/") + "orders", 200); } },
+    { frac: 0.45, prep: untilDeployed, act: async () => { await sleep(700); await point("a", /^https:.*orders-service$/); await sleep(1600); await point("span", /^Deployed$/); } },
+    { prep: async () => { if (appURL) await go(appURL, 3500); }, act: async () => { await sleep(1800); if (appURL) { await go(appURL.replace(/\/?$/, "/") + "orders", 300); for (let i = 0; i < 20 && !(await c.evalJS(`!!document.querySelector('input[type=checkbox]')`)); i++) await sleep(100); await c.evalJS(`document.querySelector('input[type=checkbox]')?.click()`); } } },
   ] },
   { id: "10", label: "Work together", segs: [{ prep: async () => { if (sessionURL) await go(sessionURL, 5000); for (let i = 0; i < 60 && !(await c.evalJS(`!!document.querySelector('button[aria-label="Session actions"]')`)); i++) await sleep(1000); await sleep(1500); }, act: async () => { await sleep(500); await click('button[aria-label="Session actions"]'); await sleep(900); await click("[role=menuitem]", /^Share session/); await sleep(1500); await point("[role=dialog] button,[role=dialog] [role=combobox]", null); } }] },
   { id: "11", label: "People and budgets", segs: [{ prep: () => go(G + "/admin/people", 4500), act: async () => { await sleep(1200); await point("th,button,span", /^Budget$/); await sleep(1500); await point("td,span,div", /^\$50\.00\/mo$/); } }] },
@@ -128,8 +153,13 @@ const scenes = [
   { id: "15", segs: [{ prep: () => go("about:blank", 300), url: card("Garth is <em>free</em> and open source.", "getgarth.com · Made and owned by Burnspring"), act: async () => {} }] },
 ];
 
-fs.rmSync("web/frames", { recursive: true, force: true }); fs.mkdirSync("web/frames", { recursive: true });
-const frames = []; let n = 0; let clock = null, segStart = 0;
+if (START_URL) await go(START_URL, 6000);
+const old = SPLICE ? JSON.parse(fs.readFileSync("web/manifest.json")) : null;
+const span = (id) => { const i = old.scenes.findIndex((s) => s.id === id); return [old.scenes[i].start, i + 1 < old.scenes.length ? old.scenes[i + 1].start : old.total]; };
+if (!SPLICE) { fs.rmSync("web/frames", { recursive: true, force: true }); fs.mkdirSync("web/frames", { recursive: true }); }
+const frames = SPLICE ? old.frames.filter((f) => !only.some((id) => { const [a, b] = span(id); return f.t >= a && f.t < b; })) : [];
+if (SPLICE) for (const f of old.frames) if (!frames.includes(f)) fs.rmSync("web/frames/" + f.f, { force: true });
+let n = SPLICE ? Math.max(...old.frames.map((f) => +f.f.slice(0, 5))) + 1 : 0; let clock = null, segStart = 0;
 c.on("Page.screencastFrame", (p) => {
   c.send("Page.screencastFrameAck", { sessionId: p.sessionId });
   if (clock === null) return;
@@ -140,9 +170,10 @@ c.on("Page.screencastFrame", (p) => {
 const manifest = { scenes: [], frames };
 let t = 0;
 for (const s of scenes) {
-  if (only && s.id !== only) continue;
-  const total = LEAD + dur(s.id) + TAIL + (s.extra || 0);
-  manifest.scenes.push({ id: s.id, start: t, lead: LEAD });
+  if (only && !only.includes(s.id)) continue;
+  let total = LEAD + dur(s.id) + TAIL + (s.extra || 0);
+  if (SPLICE) { const [a, b] = span(s.id); t = a; total = b - a; }
+  else manifest.scenes.push({ id: s.id, start: t, lead: LEAD });
   let used = 0;
   for (const [i, g] of s.segs.entries()) {
     const d = i === s.segs.length - 1 ? total - used : total * g.frac;
@@ -170,6 +201,7 @@ for (const s of scenes) {
 }
 frames.sort((a, b) => a.t - b.t);
 manifest.total = t;
+if (SPLICE) { manifest.scenes = old.scenes; manifest.total = old.total; }
 fs.writeFileSync("web/manifest.json", JSON.stringify(manifest));
 console.log("total", t.toFixed(1), "frames", frames.length);
 process.exit(0);

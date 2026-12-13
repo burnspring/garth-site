@@ -54,6 +54,14 @@ to that Toft to approve it. The app ends up theirs, made public (by the agent,
 or by this machine's `toft` if it didn't) so the take can open it. Delete it
 from Toft after the take.
 
+Keep the take's browser to itself: anything else that opens a tab on :9222
+pushes the take's tab into the background, and a background tab sends no
+frames. Pass `SCRUB_EMAIL=<the approver's address>` so the Toft tab and the
+conversation say "you" instead. A scene that went wrong can be filmed again
+into the take on disk without moving the rest:
+`SPLICE=1 START_URL=<session URL> node capture.mjs 08,09`, then
+`video/build.sh record` (it needs Chrome on :9222).
+
 Then:
 
 ```bash
