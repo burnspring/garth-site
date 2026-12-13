@@ -10,6 +10,7 @@ narration.tsv   one line per scene: id <TAB> what is said
 capture.mjs     the scenes: what each one opens, points at, types and clicks
 setup.mjs       the demo data on a fresh demo Garth (below)
 check-voice.sh  each narration line through Amazon Transcribe, to catch a garbled word
+retime.py       room in a take for a line that grew, without filming again
 render.py       web/frames + audio/ into out/garth-tour.mp4: timing, fades, narration
 captions.py     the .vtt and the transcript, timed from the take
 build.sh        all of it, then scripts/sync-video.sh into public/video/
