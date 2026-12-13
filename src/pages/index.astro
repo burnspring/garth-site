@@ -12,13 +12,21 @@
  * (garth-tour-transcript.txt) are offered when those files are there too.
  * Until the video is, the section says so rather than showing a dead player.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
 import { DOCS, SANDBOX_MAILTO, SOURCE, TOFT } from "../links";
 
-const video = (f: string) => fs.existsSync(path.join(process.cwd(), "public", "video", f));
+// Each file's address carries a hash of its contents, so a new take reaches
+// a browser at once instead of after its cached copy (Pages: max-age=600,
+// and a browser keeps a video's captions longer than that).
+const video = (f: string) => {
+  const p = path.join(process.cwd(), "public", "video", f);
+  if (!fs.existsSync(p)) return null;
+  return `/video/${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex").slice(0, 10)}`;
+};
 const tour = {
   film: video("garth-tour.mp4"),
   poster: video("garth-tour.jpg"),
@@ -219,16 +227,16 @@ const description =
             controls
             preload="metadata"
             playsinline
-            poster={tour.poster ? "/video/garth-tour.jpg" : undefined}
+            poster={tour.poster ?? undefined}
             width="1920"
             height="1080"
           >
-            <source src="/video/garth-tour.mp4" type="video/mp4" />
-            {tour.captions && <track kind="captions" src="/video/garth-tour.vtt" srclang="en" label="English" default />}
+            <source src={tour.film!} type="video/mp4" />
+            {tour.captions && <track kind="captions" src={tour.captions} srclang="en" label="English" default />}
           </video>
           {tour.transcript && (
             <p class="small">
-              <a class="link" href="/video/garth-tour-transcript.txt">Read the transcript</a>
+              <a class="link" href={tour.transcript!}>Read the transcript</a>
             </p>
           )}
         </>
