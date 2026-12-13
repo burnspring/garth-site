@@ -105,19 +105,19 @@ Every model call goes through Garth's gateway, so spending is counted as it happ
 for each person, project and model.
 
 27
-00:01:40.192 --> 00:01:43.840
+00:01:40.192 --> 00:01:43.978
 Sandboxes are fenced by the cluster's network policy.
 
 28
-00:01:43.840 --> 00:01:48.727
+00:01:43.978 --> 00:01:49.050
 They reach Garth, and through its proxy only the destinations you list.
 
 29
-00:01:48.727 --> 00:01:54.233
+00:01:49.050 --> 00:01:54.765
 Never the cloud's metadata, your private network, the Kubernetes API, or another
 
 30
-00:01:54.233 --> 00:01:54.784
+00:01:54.765 --> 00:01:55.336
 sandbox.
 
 31
@@ -125,14 +125,10 @@ sandbox.
 People sign in with your own identity provider, and you decide who can join.
 
 32
-00:02:01.560 --> 00:02:03.794
+00:02:01.560 --> 00:02:03.805
 Garth is free and open source.
 
 33
-00:02:03.794 --> 00:02:05.954
+00:02:03.805 --> 00:02:05.976
 Find it at get garth dot com.
-
-34
-00:02:05.954 --> 00:02:08.784
-Garth is made and owned by Burnspring.
 

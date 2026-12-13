@@ -16,11 +16,13 @@ cd "$(dirname "$0")"
 VOICE="${VOICE:-Ruth}"
 mkdir -p audio out
 
-# say turns a narration line into SSML. The generative voice says
-# "Kubernetes" right on its own; the old alias for it came out as "Coup
-# Bernetti's". Check a new take with check-voice.sh before publishing.
+# say turns a narration line into SSML. "Kubernetes" goes through IPA: read
+# plain, the generative voice says "Cubernes" or "Kubernates", and an alias
+# came out as "Coup Bernetti's"; the phoneme is heard right every time. Check
+# a new take with check-voice.sh before publishing.
 say() {
   local t="${1//&/&amp;}"; t="${t//</&lt;}"; t="${t//>/&gt;}"
+  t="${t//Kubernetes/<phoneme alphabet=\"ipa\" ph=\"ˌkuːbərˈnɛtiːz\">Kubernetes</phoneme>}"
   printf '<speak>%s</speak>' "$t"
 }
 
